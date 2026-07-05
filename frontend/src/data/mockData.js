@@ -1,4 +1,4 @@
-export const initialReleases = [
+﻿export const initialReleases = [
   {
     id: 1,
     title: 'teste1',

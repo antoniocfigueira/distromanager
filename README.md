@@ -1,4 +1,4 @@
-# ReleaseBOT
+# DistroManager
 
 Este projeto é uma app web para gerir lançamentos de música.
 
@@ -10,8 +10,14 @@ O projeto tem:
 - backend em Node.js + Express
 - base de dados MySQL
 - integração com Gemini API
+- login com utilizadores e admin
 - chat com streaming
-- dashboard, releases, calendário, campanhas e definições de admin
+- dashboard, releases, calendário, campanhas e definições
+
+## Links
+
+- Autor do Projeto: https://github.com/antoniocfigueira
+- Repositório Projeto: https://github.com/antoniocfigueira/distromanager
 
 ## Como iniciar
 
@@ -19,11 +25,24 @@ Instalar dependências:
 
 ```bash
 npm install
+```
 
 No MySQL Workbench, correr o script:
 
 ```txt
 backend/schema.sql
+```
+
+Criar um ficheiro `.env` na raiz do projeto:
+
+```env
+PORT=3000
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=a_tua_password
+DB_NAME=releasebot
+JWT_SECRET=uma_chave_qualquer
+GEMINI_API_KEY=a_tua_chave_gemini
 ```
 
 Iniciar o backend:

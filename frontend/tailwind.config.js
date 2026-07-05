@@ -7,7 +7,16 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'ui-sans-serif', 'system-ui']
+        sans: [
+          'SF Pro Display',
+          'SF Pro Text',
+          'SF Compact Display',
+          'SF Compact Text',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'Segoe UI',
+          'sans-serif'
+        ]
       }
     }
   },

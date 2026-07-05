@@ -1,20 +1,15 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
+import { Calendar, CircleCheck, Music2, Pencil, Tag, Trash2 } from 'lucide-react';
 
 const priorityStyles = {
   high: {
-    label: 'Alta',
-    card: 'border-red-300 hover:border-red-400',
-    tag: 'bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-200'
+    card: 'bg-gradient-to-b from-pink-600/90 to-fuchsia-300 dark:from-pink-700/50 dark:to-fuchsia-500/25'
   },
   medium: {
-    label: 'Média',
-    card: 'border-amber-300 hover:border-amber-400',
-    tag: 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-200'
+    card: 'bg-gradient-to-b from-orange-500/85 to-yellow-300 dark:from-orange-700/45 dark:to-yellow-500/20'
   },
   low: {
-    label: 'Baixa',
-    card: 'border-emerald-300 hover:border-emerald-400',
-    tag: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-200'
+    card: 'bg-gradient-to-b from-blue-600/85 to-cyan-300 dark:from-blue-700/45 dark:to-cyan-500/20'
   }
 };
 
@@ -27,8 +22,14 @@ function formatReleaseDate(date) {
   return date.slice(0, 10).split('-').reverse().join('/');
 }
 
-function ReleaseCard({ release, onUpdate }) {
+function ReleaseCard({ release, onUpdate, onDelete }) {
   const priority = priorityStyles[release.priority] || priorityStyles.medium;
+  const details = [
+    { icon: Music2, value: release.type },
+    { icon: CircleCheck, value: release.status },
+    { icon: Calendar, value: formatReleaseDate(release.release_date) },
+    { icon: Tag, value: release.genre || 'Sem género' }
+  ];
   const [isEditing, setIsEditing] = useState(false);
   const [form, setForm] = useState({
     title: release.title,
@@ -42,24 +43,30 @@ function ReleaseCard({ release, onUpdate }) {
     setIsEditing(false);
   }
 
+  async function deleteRelease() {
+    const confirmed = window.confirm('Apagar este release?');
+    if (!confirmed || !onDelete) return;
+    await onDelete(release.id);
+  }
+
   if (isEditing) {
     return (
-      <article className={`relative z-10 rounded-lg border bg-white p-4 shadow-md dark:bg-slate-900 ${priority.card}`}>
+      <article className={`relative z-10 rounded-3xl p-4 shadow-[0_18px_45px_rgba(0,0,0,0.10)] dark:shadow-none ${priority.card}`}>
         <div className="grid gap-3">
           <input
-            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            className="rounded-2xl bg-white/100 px-3 py-2 text-sm font-semibold text-zinc-950 outline-none backdrop-blur focus:shadow-[0_0_0_3px_rgba(0,122,255,0.18)] dark:bg-white/10 dark:text-zinc-100"
             value={form.title}
             onChange={(event) => setForm({ ...form, title: event.target.value })}
           />
           <input
             type="date"
-            className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            className="rounded-2xl bg-white/100 px-3 py-2 text-sm font-semibold text-zinc-950 outline-none backdrop-blur focus:shadow-[0_0_0_3px_rgba(0,122,255,0.18)] dark:bg-white/10 dark:text-zinc-100"
             value={form.release_date}
             onChange={(event) => setForm({ ...form, release_date: event.target.value })}
           />
           <div className="grid gap-2 sm:grid-cols-2">
             <select
-              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="rounded-2xl bg-white/100 px-3 py-2 text-sm font-semibold text-zinc-950 outline-none backdrop-blur focus:shadow-[0_0_0_3px_rgba(0,122,255,0.18)] dark:bg-white/10 dark:text-zinc-100"
               value={form.priority}
               onChange={(event) => setForm({ ...form, priority: event.target.value })}
             >
@@ -68,7 +75,7 @@ function ReleaseCard({ release, onUpdate }) {
               <option value="high">Alta</option>
             </select>
             <select
-              className="rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="rounded-2xl bg-white/100 px-3 py-2 text-sm font-semibold text-zinc-950 outline-none backdrop-blur focus:shadow-[0_0_0_3px_rgba(0,122,255,0.18)] dark:bg-white/10 dark:text-zinc-100"
               value={form.status}
               onChange={(event) => setForm({ ...form, status: event.target.value })}
             >
@@ -80,13 +87,13 @@ function ReleaseCard({ release, onUpdate }) {
           </div>
           <div className="flex gap-2">
             <button
-              className="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-800"
+              className="rounded-full bg-zinc-950 px-3 py-2 text-sm font-bold text-white shadow-sm hover:bg-zinc-800 dark:bg-white dark:text-zinc-950"
               onClick={saveRelease}
             >
               Guardar
             </button>
             <button
-              className="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="rounded-full bg-white/75 px-3 py-2 text-sm font-bold text-zinc-700 shadow-sm backdrop-blur hover:bg-zinc-200 dark:bg-white/10 dark:text-zinc-200 dark:hover:bg-white/15"
               onClick={() => setIsEditing(false)}
             >
               Cancelar
@@ -98,42 +105,63 @@ function ReleaseCard({ release, onUpdate }) {
   }
 
   return (
-    <article
-      className={`relative z-0 rounded-lg border bg-white p-4 shadow-sm transition hover:z-20 hover:-translate-y-1 hover:shadow-md dark:bg-slate-900 ${priority.card}`}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h3 className="font-semibold text-slate-900 dark:text-slate-100">{release.title}</h3>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">{release.artist}</p>
+    <article className={`group relative z-0 overflow-hidden rounded-3xl p-4 shadow-[0_8px_24px_rgba(0,0,0,0.05)] transition hover:z-20 hover:-translate-y-1 hover:shadow-[0_10px_28px_rgba(0,0,0,0.07)] dark:shadow-none ${priority.card}`}>
+      <div className="pointer-events-none absolute inset-0 rounded-3xl bg-white/0 opacity-0 transition duration-200 group-hover:bg-white/25 group-hover:opacity-100 dark:group-hover:bg-white/10" />
+
+      <div className="relative z-10 flex items-start gap-3">
+        <div className="min-w-0">
+          <h3 className="truncate text-lg font-bold leading-tight text-white">{release.title}</h3>
+          <p className="mt-0.5 truncate text-sm font-bold text-white">{release.artist}</p>
         </div>
-        <span className={`rounded-full px-3 py-1 text-xs font-medium ${priority.tag}`}>
-          {priority.label}
-        </span>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2 text-xs text-slate-600 dark:text-slate-300">
-        <span className="rounded-md bg-blue-50 px-2 py-1 text-blue-700 dark:bg-blue-950 dark:text-blue-200">
-          {release.type}
-        </span>
-        <span className="rounded-md bg-slate-100 px-2 py-1 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
-          {release.status}
-        </span>
-        <span className="rounded-md bg-emerald-50 px-2 py-1 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-200">
-          {formatReleaseDate(release.release_date)}
-        </span>
-        <span className="rounded-md bg-violet-50 px-2 py-1 text-violet-700 dark:bg-violet-950 dark:text-violet-200">
-          {release.genre || 'Sem género'}
-        </span>
+      <div className="relative z-10 mt-3 grid grid-cols-2 gap-1.5 text-zinc-800 dark:text-zinc-100">
+        {details.map((detail) => {
+          const Icon = detail.icon;
+
+          return (
+            <span key={detail.value} className="sf-chip flex min-w-0 items-center gap-1.5 rounded-2xl bg-white/75 px-2 py-2 shadow-[0_0_0_1px_rgba(255,255,255,0.35)] backdrop-blur dark:bg-white/15 dark:shadow-[0_0_0_1px_rgba(255,255,255,0.06)]">
+              <Icon className="h-3.5 w-3.5 shrink-0 text-zinc-500 dark:text-zinc-300" strokeWidth={1.75} />
+              <span className="truncate">{detail.value}</span>
+            </span>
+          );
+        })}
       </div>
 
-      <button
-        className="mt-4 rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-        onClick={() => setIsEditing(true)}
-      >
-        Editar
-      </button>
+      <div className="relative z-10 mt-3 flex gap-2">
+        <button
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/70 text-zinc-700 shadow-sm backdrop-blur transition hover:bg-white/45 hover:shadow-md dark:bg-white/10 dark:text-zinc-200 dark:hover:bg-white/15"
+          onClick={() => setIsEditing(true)}
+          aria-label="Editar release"
+          type="button"
+        >
+          <Pencil className="h-4 w-4" strokeWidth={1.9} />
+        </button>
+        <button
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/70 text-zinc-700 shadow-sm backdrop-blur transition hover:bg-white/45 hover:shadow-md dark:bg-white/10 dark:text-zinc-200 dark:hover:bg-white/15"
+          onClick={deleteRelease}
+          aria-label="Apagar release"
+          type="button"
+        >
+          <Trash2 className="h-4 w-4" strokeWidth={1.9} />
+        </button>
+      </div>
     </article>
   );
 }
 
 export default ReleaseCard;
+
+
+
+
+
+
+
+
+
+
+
+
+
+

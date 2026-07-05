@@ -1,4 +1,4 @@
-import { Bot, Send, Sparkles, X } from 'lucide-react';
+﻿import { Bot, Send, Sparkles, X } from 'lucide-react';
 
 function ChatPanel({ messages, chatInput, setChatInput, isTyping, onSubmit, onClose }) {
   const hasEmptyBotMessage = messages.some((message) => message.from === 'bot' && !message.text);
@@ -17,21 +17,21 @@ function ChatPanel({ messages, chatInput, setChatInput, isTyping, onSubmit, onCl
   }
 
   return (
-    <aside className="flex h-full max-h-[calc(100vh-24px)] min-h-[520px] flex-col rounded-lg border border-slate-200 bg-white shadow-2xl sm:h-[620px] dark:border-slate-800 dark:bg-slate-900">
-      <div className="border-b border-slate-200 p-4 dark:border-slate-800">
+    <aside className="flex h-full max-h-[calc(100vh-24px)] min-h-[520px] flex-col rounded-3xl bg-white/95 shadow-[0_24px_80px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:h-[620px] dark:bg-[#1c1c1e]/95">
+      <div className="p-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-blue-50 p-2 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+            <div className="rounded-2xl bg-zinc-100 p-2 text-[#007aff] dark:bg-white/10 dark:text-[#0a84ff]">
               <Bot size={22} />
             </div>
             <div>
-              <h2 className="font-semibold text-slate-900 dark:text-slate-100">ReleaseBOT Chat</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">Assistente AI</p>
+              <h2 className="font-bold text-zinc-950 dark:text-zinc-100">ReleaseBOT Chat</h2>
+              <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">Assistente AI</p>
             </div>
           </div>
 
           <button
-            className="rounded-lg p-2 text-slate-500 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="rounded-full p-2 text-zinc-500 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-white/10"
             onClick={onClose}
             aria-label="Fechar chat"
           >
@@ -49,8 +49,8 @@ function ChatPanel({ messages, chatInput, setChatInput, isTyping, onSubmit, onCl
             <div
               className={`max-w-[82%] rounded-2xl px-4 py-2 text-sm leading-6 ${
                 message.from === 'user'
-                  ? 'rounded-br-sm bg-blue-600 text-white'
-                  : 'rounded-bl-sm bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200'
+                  ? 'rounded-br-sm bg-[#007aff] text-white'
+                  : 'rounded-bl-sm bg-zinc-100 text-zinc-700 dark:bg-white/10 dark:text-zinc-200'
               }`}
             >
               {message.text}
@@ -60,7 +60,7 @@ function ChatPanel({ messages, chatInput, setChatInput, isTyping, onSubmit, onCl
 
         {isTyping && !hasEmptyBotMessage && (
           <div className="flex justify-start">
-            <div className="flex items-center gap-2 rounded-2xl rounded-bl-sm bg-slate-100 px-4 py-3 text-slate-500 dark:bg-slate-800 dark:text-slate-300">
+            <div className="flex items-center gap-2 rounded-2xl rounded-bl-sm bg-zinc-100 px-4 py-3 text-zinc-500 dark:bg-white/10 dark:text-zinc-300">
               <Sparkles size={16} />
               <span className="text-sm">a escrever...</span>
             </div>
@@ -68,17 +68,17 @@ function ChatPanel({ messages, chatInput, setChatInput, isTyping, onSubmit, onCl
         )}
       </div>
 
-      <form className="border-t border-slate-200 p-4 dark:border-slate-800" onSubmit={onSubmit}>
+      <form className="p-4" onSubmit={onSubmit}>
         <div className="flex gap-2">
           <textarea
             rows={1}
-            className="max-h-[140px] min-h-[40px] flex-1 resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            className="max-h-[140px] min-h-[40px] flex-1 resize-none rounded-2xl bg-zinc-100 px-3 py-2 text-sm font-semibold text-zinc-950 outline-none transition placeholder:text-zinc-400 focus:bg-white focus:shadow-[0_0_0_3px_rgba(0,122,255,0.18)] dark:bg-white/10 dark:text-zinc-100 dark:focus:bg-white/15"
             placeholder="Ex: faz um plano de promoção"
             value={chatInput}
             onChange={updateInput}
             onKeyDown={submitWithEnter}
           />
-          <button className="rounded-lg bg-blue-600 px-3 text-white hover:bg-blue-700">
+          <button className="rounded-full bg-[#007aff] px-3 text-white hover:bg-[#0a84ff]">
             <Send size={18} />
           </button>
         </div>
@@ -88,3 +88,6 @@ function ChatPanel({ messages, chatInput, setChatInput, isTyping, onSubmit, onCl
 }
 
 export default ChatPanel;
+
+
+

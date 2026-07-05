@@ -1,20 +1,23 @@
 import cors from 'cors';
 import express from 'express';
 import aiRoutes from './src/routes/aiRoutes.js';
+import authRoutes from './src/routes/authRoutes.js';
+import { requireAuth } from './src/middleware/authMiddleware.js';
 import { testConnection } from './src/services/db.js';
 
 const app = express();
 
 app.use(cors());
 app.use(express.json());
-app.use('/api', aiRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api', requireAuth, aiRoutes);
 
 app.get('/health', async (req, res) => {
   const database = await testConnection();
 
   res.json({
     success: true,
-    message: 'ReleaseBOT API',
+    message: 'DistroManager API',
     database
   });
 });

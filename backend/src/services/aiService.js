@@ -133,6 +133,12 @@ export async function listReleases(filters = {}) {
   `;
   const conditions = [];
   const params = [];
+  const user = filters.user;
+
+  if (user && user.role !== 'admin') {
+    conditions.push('releases.user_id = ?');
+    params.push(user.id);
+  }
 
   if (filters.status) {
     conditions.push('releases.status = ?');
@@ -154,21 +160,28 @@ export async function listReleases(filters = {}) {
 
 export async function createRelease(data) {
   const genre = data.genre ? data.genre.trim().toLowerCase() : null;
-  let artists = await query('SELECT id FROM artists WHERE name = ?', [data.artist]);
+  let artists;
+
+  if (data.user_id) {
+    artists = await query('SELECT id FROM artists WHERE name = ? AND user_id = ?', [data.artist, data.user_id]);
+  } else {
+    artists = await query('SELECT id FROM artists WHERE name = ?', [data.artist]);
+  }
 
   if (!artists.length) {
     const artistResult = await query(
-      'INSERT INTO artists (name, genre) VALUES (?, ?)',
-      [data.artist, genre]
+      'INSERT INTO artists (user_id, name, genre) VALUES (?, ?, ?)',
+      [data.user_id || null, data.artist, genre]
     );
     artists = [{ id: artistResult.insertId }];
   }
 
   const result = await query(
     `INSERT INTO releases
-      (artist_id, title, type, release_date, genre, distributor, priority, status, notes)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      (user_id, artist_id, title, type, release_date, genre, distributor, priority, status, notes)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
+      data.user_id || null,
       artists[0].id,
       data.title,
       data.type,
@@ -192,10 +205,10 @@ export async function createRelease(data) {
   return releases[0];
 }
 
-async function updateRelease(data) {
+async function updateRelease(data, context = {}) {
   const fields = [];
   const params = [];
-  const releases = await listReleases();
+  const releases = await listReleases({ user: context.user });
   const release = releases.find((item) => item.title.toLowerCase() === data.title.toLowerCase());
 
   if (!release) {
@@ -225,7 +238,7 @@ async function updateRelease(data) {
   if (!fields.length) {
     if (data.artist) {
       await query('UPDATE artists SET name = ? WHERE id = ?', [data.artist, release.artist_id]);
-      const updatedReleases = await listReleases();
+      const updatedReleases = await listReleases({ user: context.user });
       return updatedReleases.find((item) => item.id === release.id) || null;
     }
 
@@ -239,12 +252,12 @@ async function updateRelease(data) {
     await query('UPDATE artists SET name = ? WHERE id = ?', [data.artist, release.artist_id]);
   }
 
-  const updatedReleases = await listReleases();
+  const updatedReleases = await listReleases({ user: context.user });
   return updatedReleases.find((item) => item.id === release.id) || null;
 }
 
-async function deleteRelease(title) {
-  const releases = await listReleases();
+async function deleteRelease(title, context = {}) {
+  const releases = await listReleases({ user: context.user });
   const release = releases.find((item) => item.title.toLowerCase() === title.toLowerCase());
 
   if (!release) return null;
@@ -293,8 +306,8 @@ function buildCampaignPlan(release) {
   ].join('\n');
 }
 
-async function createCampaignPlan(data) {
-  const releases = await listReleases();
+async function createCampaignPlan(data, context = {}) {
+  const releases = await listReleases({ user: context.user });
   const release = releases.find((item) => item.title.toLowerCase() === data.release_title.toLowerCase());
 
   if (!release) return null;
@@ -316,12 +329,12 @@ async function createCampaignPlan(data) {
     status: 'draft'
   };
 }
-async function executeFunction(name, args) {
-  if (name === 'create_release') return createRelease(args);
-  if (name === 'list_releases') return listReleases(args);
-  if (name === 'update_release') return updateRelease(args);
-  if (name === 'delete_release') return deleteRelease(args.title);
-  if (name === 'create_campaign_plan') return createCampaignPlan(args);
+async function executeFunction(name, args, context = {}) {
+  if (name === 'create_release') return createRelease({ ...args, user_id: context.user?.id });
+  if (name === 'list_releases') return listReleases({ ...args, user: context.user });
+  if (name === 'update_release') return updateRelease(args, context);
+  if (name === 'delete_release') return deleteRelease(args.title, context);
+  if (name === 'create_campaign_plan') return createCampaignPlan(args, context);
   return { ok: false, error: `Função ${name} desconhecida` };
 }
 
@@ -399,7 +412,7 @@ async function writeTextStream(res, text, delay = 18) {
   }
 }
 
-export async function streamChat(res, message, sessionId = 'default') {
+export async function streamChat(res, message, sessionId = 'default', user = null) {
   const session = getSession(sessionId);
 
   res.setHeader('Content-Type', 'text/event-stream');
@@ -409,7 +422,7 @@ export async function streamChat(res, message, sessionId = 'default') {
   res.flushHeaders?.();
 
   try {
-    const releases = await listReleases();
+    const releases = await listReleases({ user });
     const actions = [];
 
     session.history.push({
@@ -442,7 +455,7 @@ export async function streamChat(res, message, sessionId = 'default') {
       const fnResponses = [];
 
       for (const call of calls) {
-        const result = await executeFunction(call.name, call.args || {});
+        const result = await executeFunction(call.name, call.args || {}, { user });
         const action = {
           id: call.id,
           name: call.name,
@@ -496,7 +509,7 @@ export async function streamChat(res, message, sessionId = 'default') {
       session.history.push({ role: 'model', parts: [{ text: reply }] });
     }
 
-    const updatedReleases = await listReleases();
+    const updatedReleases = await listReleases({ user });
     const activePage = getActivePageFromActions(actions);
     const ui = getUiFromActions(actions, activePage);
 
